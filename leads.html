@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Chat enquiries (local demo)</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+body{font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f7f7;color:#10211f}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px}
+h1{margin:0 0 4px;font-size:1.6rem}p.s{margin:0 0 18px;color:#52645f}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+button,a.b{padding:10px 16px;border-radius:10px;border:1px solid #cbd9d6;background:#fff;cursor:pointer;font:600 .9rem system-ui;color:#0f524e;text-decoration:none}
+button:hover,a.b:hover{background:#e8f4f2}
+.card{background:#fff;border:1px solid #dbe7e4;border-radius:14px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:860px}th,td{padding:11px 14px;text-align:left;border-bottom:1px solid #edf3f1;vertical-align:top}
+th{background:#f1f7f6;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#52645f}
+.empty{padding:36px;text-align:center;color:#52645f}.warn{background:#fff3dc;border:1px solid #f3d9a2;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:.9rem}
+</style></head><body><div class="wrap">
+<h1>Chat enquiries</h1><p class="s">Details collected by the website chat assistant (stored in <code>data/leads.jsonl</code> on this computer).</p>
+<div class="warn">Local demo viewer. It has no login — do not publish this page or the <code>data</code> folder on a live website.</div>
+<div class="bar"><button id="reload">Refresh</button><button id="dl">Download JSON</button><a class="b" href="index.html">Back to site</a></div>
+<div class="card"><div id="out" class="empty">Loading…</div></div></div>
+<script>
+var rows=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function j(v){return Array.isArray(v)?v.join(', '):v}
+function draw(){
+  var o=document.getElementById('out');
+  if(!rows.length){o.className='empty';o.textContent='No enquiries yet. Open the chat on the website and complete the conversation.';return}
+  o.className='';
+  o.innerHTML='<table><thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Phone</th><th>Selling on</th><th>Looking for</th><th>Stage</th><th>Best time</th><th>Notes</th></tr></thead><tbody>'+
+  rows.slice().reverse().map(function(r){return '<tr><td>'+esc(r.receivedAt)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(j(r.channels))+'</td><td>'+esc(j(r.services))+'</td><td>'+esc(r.stage)+'</td><td>'+esc(r.preferredTime)+'</td><td>'+esc(r.requirement)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+function load(){fetch('/api/leads').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){rows=d;draw()}).catch(function(){document.getElementById('out').className='empty';document.getElementById('out').textContent='Could not load enquiries. Start the site with run.bat (server.py) so enquiries can be saved and read.'})}
+document.getElementById('reload').onclick=load;
+document.getElementById('dl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download='enquiries.json';a.click()};
+load();
+</script></body></html>
